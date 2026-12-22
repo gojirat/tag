@@ -14,10 +14,14 @@ workflows:
       cocoapods: default
     scripts:
       - name: Get Flutter packages
-        script: flutter pub get
+        script: |
+          flutter pub get
+          flutter precache --ios
       - name: Install iOS CocoaPods
         script: |
+          flutter build ios --config-only --no-codesign
           cd ios
+          rm -rf Pods Podfile.lock
           pod install --repo-update
       - name: Run static analysis & tests
         script: |
