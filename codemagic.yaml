@@ -1,0 +1,39 @@
+workflows:
+  ios-release:
+    name: Arena AR Laser Tag — iOS App Store
+    max_build_duration: 60
+    instance_type: mac_mini_m2
+    integrations:
+      app_store_connect: arena_ar_laser_tag_asc
+    environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: level.uprussia
+      flutter: stable
+      xcode: latest
+      cocoapods: default
+    scripts:
+      - name: Get Flutter packages
+        script: flutter pub get
+      - name: Install iOS CocoaPods
+        script: |
+          cd ios
+          pod install --repo-update
+      - name: Run static analysis & tests
+        script: |
+          flutter analyze
+          flutter test
+      - name: Apply iOS code signing
+        script: xcode-project use-profiles
+      - name: Build iOS IPA
+        script: |
+          flutter build ipa --release \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+        submit_to_app_store: false
